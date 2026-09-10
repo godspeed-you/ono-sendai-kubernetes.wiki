@@ -1,0 +1,1 @@
+Documents **ono-plugin-kubernetes v0.2.3** with `ono` 0.4.4 or newer · [repository](https://github.com/godspeed-you/ono-sendai-kubernetes) · [releases](https://github.com/godspeed-you/ono-sendai-kubernetes/releases) · [Ono-Sendai wiki](https://github.com/godspeed-you/ono-sendai/wiki)
