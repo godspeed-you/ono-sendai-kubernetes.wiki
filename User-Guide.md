@@ -152,10 +152,11 @@ Read Kubernetes configuration  custom  always  paths ~/.kube/config, ~/.kube/...
 
 > **Careful:** `--scope` *replaces* the path list. `--scope paths=~/elsewhere.yaml` on its own
 > makes `~/.kube/config` unreadable, and every command without `--kubeconfig` fails. Always
-> repeat `~/.kube/config,~/.kube/*.yaml` in the list. The decision is stored in
-> `~/.config/ono/kuang/policy.yaml`; the `SCOPE` column of `get permission` still shows the
-> package's default list after a change, so read that file when you want certainty.
-> ([ono-sendai#128](https://github.com/godspeed-you/ono-sendai/issues/128))
+> repeat `~/.kube/config,~/.kube/*.yaml` in the list. Since Ono 0.6.1, `set permission` says so
+> on the spot: its notice names every path the new list leaves out, and how to keep them. The
+> decision is stored in `~/.config/ono/kuang/policy.yaml`, and for a `custom` permission the
+> `SCOPE` column of `get permission` shows exactly that stored list.
+> ([ono-sendai#128](https://github.com/godspeed-you/ono-sendai/issues/128), fixed in Ono 0.6.1)
 
 The same applies to certificate files: a minikube kubeconfig points into `~/.minikube/`, so add
 that directory, e.g. `paths=~/.kube/config,~/.kube/*.yaml,~/.minikube/**`.
@@ -814,7 +815,7 @@ a sibling `ono-sendai` checkout, or `ONO_BINARY=/path/to/ono`.
 | `… elects no current-context to fall back to` | the kubeconfig has no `current-context` | pass `--context`; the message lists them |
 | `no kubeconfig was read; `…` does not exist` | no `~/.kube/config` | create one ([section 2](#getting-a-kubeconfig-in-the-first-place)) or pass `--kubeconfig` |
 | `… is outside the granted scope` | kubeconfig or certificate file outside `~/.kube` | copy it into `~/.kube/`, or [widen the permission](#a-kubeconfig-outside-kube) with the full list |
-| every command without `--kubeconfig` suddenly fails | `--scope paths=` replaced the default list | set it again, including `~/.kube/config,~/.kube/*.yaml` |
+| every command without `--kubeconfig` suddenly fails | `--scope paths=` replaced the default list; since Ono 0.6.1 the `set permission` notice named the paths it dropped | set it again, including `~/.kube/config,~/.kube/*.yaml` |
 | `reachable false` in `get k8s-cluster` | the API server does not answer | look at `unknowns` and `probes`; check VPN, firewall, the `server:` address |
 | `cannot open a TLS session` / `TLS handshake failed` | the server's certificate is not trusted | put the cluster's CA into the kubeconfig as `certificate-authority-data` |
 | `E0401 … list denied` / `read denied` | RBAC: your identity may not do that | check `effective_identity`; ask for a Role, or use another context |
@@ -860,13 +861,14 @@ a sibling `ono-sendai` checkout, or `ONO_BINARY=/path/to/ono`.
 - Exits and `near` show full relation ids such as
   `io.github.godspeed-you.kubernetes.pod_to_node`; the Kubernetes words (`scheduled-on`) appear in
   `get k8s-relation`.
-- A `fn` whose body runs a `get k8s-…` fails with `resolve.command_not_found`. An `alias` works.
-  ([ono-sendai#130](https://github.com/godspeed-you/ono-sendai/issues/130))
-- After `set permission kubernetes kubeconfig-read --scope …`, `get permission` still shows the
-  default paths in its `SCOPE` column.
-  ([ono-sendai#128](https://github.com/godspeed-you/ono-sendai/issues/128))
 - A bare `get` of a Kubernetes noun prints every field, one block per object. `select` gives you
   a table.
+
+**Fixed in Ono 0.6.1:** a `fn` whose body runs a `get k8s-…` now works exactly as the same line
+typed at the prompt or through an `alias`, loading the plugin at first use
+([ono-sendai#130](https://github.com/godspeed-you/ono-sendai/issues/130)); and after
+`set permission … --scope …`, `get permission` shows the stored paths
+([ono-sendai#128](https://github.com/godspeed-you/ono-sendai/issues/128)).
 
 The provider's own list of what is and is not built is
 [`docs/coverage.md`](https://github.com/godspeed-you/ono-sendai-kubernetes/blob/main/docs/coverage.md).
