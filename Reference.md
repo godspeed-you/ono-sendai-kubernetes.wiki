@@ -76,7 +76,8 @@ cluster. `--namespace` is accepted on cluster-scoped kinds and has no effect the
 
 *Object options* are `kind`, `group`, `version`, `resource`, `name` plus the connection and scope
 options. `k8s-log` and `k8s-change` are live streams: in a pipeline or script bound them with
-`take`, `--max_changes` or `to json`.
+`take` or `--max_changes`, or write them as they arrive with `to jsonl` (Ono 0.6.3 or newer).
+`to json` writes when its input ends, so it needs one of the bounds.
 
 ---
 
@@ -268,7 +269,7 @@ k8s://<context>/cluster/<type>/<name>            cluster-scoped, e.g. k8s://prod
 | `Ono-Sendai-E0405` | `provider.authentication_failed` | the credential was refused, also after a fresh one |
 | `Ono-Sendai-E0103` | `resolve.ambiguous` | `--kind` matches several groups; add `--group` |
 | `Ono-Sendai-K11901` | `contribution.refused` | the API server's permission check refused a write |
-| `Ono-Sendai-E0801` | `stream.unbounded_operation` | a live stream without `take`, `--max_changes` or `to json` |
+| `Ono-Sendai-E0801` | `stream.unbounded_operation` | a live stream without `take`, `--max_changes` or `to jsonl` |
 | `permission.required` | — | a login helper needs a decision and nobody can be asked |
 | `permission.denied` | — | a permission is denied, e.g. `cluster-mutation` |
 | `Ono-Sendai-E1001`, `E1002`, `E1005` | `spatial.*` | see [Spatial Navigation](https://github.com/godspeed-you/ono-sendai/wiki/Spatial-Navigation#the-refusals-in-one-table) |

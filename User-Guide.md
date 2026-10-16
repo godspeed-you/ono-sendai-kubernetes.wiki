@@ -601,8 +601,10 @@ last terminated run, `--since_seconds`, `--tail_lines` and `--limit_bytes` bound
 `--follow` streams new lines until you press Ctrl-C. Each line carries `bounds`, a list of what
 limited the read (rotation, a tail, a byte limit).
 
-A log is a live stream. At a terminal it just prints; in a pipeline or script, end it with
-`take N` or `to json`, or Ono stops with `stream.unbounded_operation`.
+A log is a live stream. At a terminal it just prints; in a pipeline or script, bound it with
+`take N`, or write it line by line with `to jsonl` (Ono 0.6.3 or newer), or Ono stops with
+`stream.unbounded_operation`. `to json` writes one array when its input ends, so put it after a
+`take`.
 
 ### Watching changes
 
@@ -612,7 +614,8 @@ local://~ > get k8s-change --namespace ono-alpha --kind Pod
 
 lists the collection, then shows each change as it happens, until you press Ctrl-C. A broken
 watch produces a **gap record** (`gap_reason`, e.g. `watch_expired_410`), and everything after it
-carries `continuous: false`. In a script, bound it: `--max_changes 10 | to json`.
+carries `continuous: false`. In a script, bound it — `--max_changes 10 | to json` — or keep it
+running and write each change as it arrives with `| to jsonl` (Ono 0.6.3 or newer).
 
 ---
 
@@ -825,7 +828,7 @@ a sibling `ono-sendai` checkout, or `ONO_BINARY=/path/to/ono`.
 | `E0405 provider.authentication_failed` | the credential was refused twice | log in again with the cloud CLI; check the helper's `env` |
 | `permission.denied` naming `cluster-mutation` | writing is off | `set permission kubernetes --profile operate` |
 | `acceptance: conflict` | another field manager owns that field | leave it, or `--force_because '<reason>'` |
-| `E0801 stream.unbounded_operation` | a live stream (`k8s-log`, `k8s-change`) in a pipeline or script | add `take N`, `--max_changes N`, or `to json` |
+| `E0801 stream.unbounded_operation` | a live stream (`k8s-log`, `k8s-change`) in a pipeline or script | add `take N` or `--max_changes N`, or end it with `to jsonl` (Ono 0.6.3 or newer) |
 | `E1001 spatial.not_found` after `enter <name>` | Kubernetes places are entered by pipe or `follow` | `get … \| enter`, or `follow <relation> <name>` |
 | `E1005 spatial.no_parent` | `up` from the cluster | `home` or `back` |
 | `a log is read from one Pod, and the query named no namespace` | the context has no default namespace | add `--namespace` |
@@ -860,7 +863,10 @@ a sibling `ono-sendai` checkout, or `ONO_BINARY=/path/to/ono`.
   ([ono-sendai-kubernetes#1](https://github.com/godspeed-you/ono-sendai-kubernetes/issues/1))
 - Exits and `near` show full relation ids such as
   `io.github.godspeed-you.kubernetes.pod_to_node`; the Kubernetes words (`scheduled-on`) appear in
-  `get k8s-relation`.
+  `get k8s-relation`. A contributed relation has no short word of its own yet, and a contributed
+  place's scope is always the local host — two of the seven places where contributed places and
+  relations stop short
+  ([ono-sendai#224](https://github.com/godspeed-you/ono-sendai/issues/224)).
 - A bare `get` of a Kubernetes noun prints every field, one block per object. `select` gives you
   a table.
 
