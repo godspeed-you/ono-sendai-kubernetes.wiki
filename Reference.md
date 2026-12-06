@@ -137,6 +137,7 @@ Exactly one action per command: `--replicas` and `--image` together are refused.
 | connection and object options | as above; `--name` is required |
 | `--dry_run` | default `true` |
 | `--propagation` | `Foreground`, `Background` (default) or `Orphan` |
+| `--confirm` | required on every run, dry run included (Ono 0.6.5 or newer) |
 
 ### The result record (`mutation/1`)
 

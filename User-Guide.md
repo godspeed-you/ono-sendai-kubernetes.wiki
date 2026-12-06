@@ -34,7 +34,9 @@ and `ono-beta`, the Deployment `checkout` — come from the provider's demo fixt
 
 ## 1. Install the plugin
 
-Requirements: Linux on x86_64, `ono` **0.4.4 or newer**.
+Requirements: Linux on x86_64, `ono` **0.4.4 or newer**. Two things changed in Ono after
+0.6.3 that show up on this page: `remove k8s-resource` needs `--confirm` since Ono 0.6.5, and an
+error reads `ono: error: <code> <name> <message>` since Ono 0.7.
 
 Download the `.deb` or `.rpm` from the
 [provider's releases](https://github.com/godspeed-you/ono-sendai-kubernetes/releases) and install
@@ -131,7 +133,7 @@ refused, with the path it tried:
 
 ```text
 local://~ > get k8s-cluster --kubeconfig ~/elsewhere.yaml
-ono: Ono-Sendai-E0401 provider.unavailable the query named neither a kubeconfig `context` nor a
+ono: error: Ono-Sendai-E0401 provider.unavailable the query named neither a kubeconfig `context` nor a
   `host`, and this provider does not guess an API server
   … The kubeconfig that would have supplied a default was not read: the kubeconfig at
   `/home/me/elsewhere.yaml` could not be read: `filesystem.read` is granted, but
@@ -245,7 +247,7 @@ does not exist — the refusal lists the real ones:
 
 ```text
 local://~ > get k8s-cluster --context nope
-ono: Ono-Sendai-E0401 provider.unavailable the kubeconfig defines no context `nope`; naming a
+ono: error: Ono-Sendai-E0401 provider.unavailable the kubeconfig defines no context `nope`; naming a
   context that is not there is a different answer from connecting to the wrong one
   the kubeconfig (~/.kube/config) defines these contexts: ono-admin, ono-restricted. …
 ```
@@ -362,7 +364,7 @@ that did arrive:
 
 ```text
 local://~ > get k8s-pod --context ono-restricted --namespace ono-beta
-ono: Ono-Sendai-E0401 provider.unavailable the query did not see everything it asked about:
+ono: error: Ono-Sendai-E0401 provider.unavailable the query did not see everything it asked about:
   namespace/ono-beta: list denied
   The records that did arrive are true. What is missing is named above — a denial, an unserved
   API, an API group whose own server did not answer and an exhausted budget are different
@@ -501,11 +503,11 @@ Where it leads to several, `follow` lists them and waits for you to name one:
 
 ```text
 local/kubernetesnamespace/ono-alpha://~ > follow io.github.godspeed-you.kubernetes.deployment_to_namespace.inverse
-ono: Ono-Sendai-E1002 spatial.ambiguous_selector `…deployment_to_namespace.inverse` reaches 3 places:
+ono: error: Ono-Sendai-E1002 spatial.ambiguous_selector `…deployment_to_namespace.inverse` reaches 3 places:
   checkout  ono:lifetime:e5f904690cd6e78839675a97e4d9614d
   rollout   ono:lifetime:7e46a25e7f3139b70ca5f09d99fd759c
   scaler    ono:lifetime:1e3b1d0f1b6ebe16dfc7a0efcc89cb0d
-  name which one — `follow … <selector>` — or list them with `near …`
+  help: name which one — `follow … <selector>` — or list them with `near …`
 ```
 
 So a full walk from the cluster down to a Pod reads:
@@ -535,7 +537,7 @@ or pipe the object in with `get … | enter`.
 local/kubernetespod/checkout-59c64c85cf-22hrb://~ > up
 local/kubernetesnamespace/ono-alpha://~ > up
 local/kubernetescluster/ono-admin://~ > up
-ono: Ono-Sendai-E1005 spatial.no_parent … `KubernetesCluster` is the top of what its package
+ono: error: Ono-Sendai-E1005 spatial.no_parent … `KubernetesCluster` is the top of what its package
   contributes, so `up` has nowhere to go from here
 local/kubernetescluster/ono-admin://~ > home
 local://~ >
@@ -687,12 +689,15 @@ set k8s-resource --kind Deployment --name checkout --replicas 2 --dry_run false 
 ### `remove k8s-resource`
 
 ```text
-remove k8s-resource --kind ConfigMap --name stale                   # dry run
-remove k8s-resource --kind ConfigMap --name stale --dry_run false   # delete
+remove k8s-resource --kind ConfigMap --name stale --confirm                   # server dry run
+remove k8s-resource --kind ConfigMap --name stale --dry_run false --confirm   # delete
 ```
 
 `--propagation Foreground|Background|Orphan` decides what happens to dependents (default
-`Background`). Deletion is marked `destructive`, and Ono's own confirmation applies on top.
+`Background`). The command is declared `destructive`, so since Ono 0.6.5 every run needs
+`--confirm`, the default server dry run included, in a script, a job and at a terminal alike.
+Without it Ono refuses with `safety.confirmation_required` before the plugin is loaded or sent
+anything, and nothing prompts — exactly as for Ono's own `protect` or `stop socket`.
 
 ### Plan first
 
