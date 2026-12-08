@@ -157,7 +157,7 @@ Exactly one action per command: `--replicas` and `--image` together are refused.
 
 | Permission | Title | Default | Capability |
 |---|---|---|---|
-| `cluster-access` | Connect to Kubernetes clusters | allowed | `network.connect` |
+| `cluster-access` | Connect to Kubernetes clusters | asked at first use, per API server (Ono 0.9.1 and later; allowed at install before) | `network.connect` |
 | `kubeconfig-read` | Read Kubernetes configuration | allowed, paths `~/.kube/config`, `~/.kube/*.yaml` | `filesystem.read` |
 | `credential-use` | Use Kubernetes credentials | allowed | `secret.use` |
 | `spatial-relations` | Add Kubernetes relationships to Ono | automatic | `relation.write` |

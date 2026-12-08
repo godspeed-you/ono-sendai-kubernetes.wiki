@@ -36,7 +36,8 @@ and `ono-beta`, the Deployment `checkout` — come from the provider's demo fixt
 
 Requirements: Linux on x86_64, `ono` **0.4.4 or newer**. Two things changed in Ono after
 0.6.3 that show up on this page: `remove k8s-resource` needs `--confirm` since Ono 0.6.5, and an
-error reads `ono: error: <code> <name> <message>` since Ono 0.7.
+error reads `ono: error: <code> <name> <message>` since Ono 0.7. Since Ono 0.9.1 the connection to
+a cluster is asked once per API server, at its first use, rather than granted at install.
 
 Download the `.deb` or `.rpm` from the
 [provider's releases](https://github.com/godspeed-you/ono-sendai-kubernetes/releases) and install
@@ -56,13 +57,13 @@ local://~ > install plugin kubernetes
 Source: system package (ono-plugin-kubernetes)
 
 Recommended access:
-  - Connect to Kubernetes clusters
   - Read Kubernetes configuration (paths ~/.kube/config, ~/.kube/*.yaml)
   - Use Kubernetes credentials
   - Add Kubernetes relationships to Ono
   - Keep plugin state and read the clock
 
 Asked only when needed:
+  - Connect to Kubernetes clusters
   - Run an external login helper
 
 Not granted:
@@ -74,17 +75,28 @@ Install with recommended access? [Y/n/details]
 Answer `y`. The recommended access can read every cluster your kubeconfig reaches and can change
 none of them; [section 7](#7-change-something) turns on writing when you want it.
 
+The first command that talks to a cluster asks once for that API server's exact host and port;
+`always` remembers exactly that endpoint. A script cannot be asked: it stops with
+`Ono-Sendai-K11304 permission.required` and prints the one line to run beforehand, for example
+`set permission kubernetes cluster-access --decision allow --scope hosts=10.0.0.5 --scope ports=6443`.
+A later answer for another API server replaces the earlier one, so decide several clusters ahead in
+one line: `--scope hosts=10.0.0.5,10.0.0.6 --scope ports=6443`. An API server your machine reaches
+through a name that resolves to loopback (Docker Desktop's `kubernetes.docker.internal`) needs the
+name and the address: `--scope hosts=kubernetes.docker.internal,127.0.0.1`. Until the provider
+passes such a refusal through, `get k8s-cluster` reports a cluster whose connection is not decided
+as unreachable.
+
 `get permission kubernetes` shows what was decided, at any time:
 
 ```text
 local://~ > get permission kubernetes
 TITLE                        STATE     WHEN         SCOPE
-Connect to Kubernetes cl...  allowed   always       the exact value in use, d...
+Connect to Kubernetes cl...  ask       when-needed  each exact value, asked a...
 Read Kubernetes configur...  allowed   always       paths ~/.kube/config, ~/....
 Use Kubernetes credentials   allowed   always       unscoped
 Add Kubernetes relations...  included  automatic    the package's own declare...
 Keep plugin state and re...  included  automatic    null
-Run an external login he...  ask       when-needed  the exact value in use, d...
+Run an external login he...  ask       when-needed  each exact value, asked a...
 Change Kubernetes resources  denied    explicit     the provider instance it ...
 ```
 
